@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoCoCo</title>
+<meta name="description" content="RoCoCo: Role-Controllable Co-Generation of Video and 3D Motion for Two-Person Interactions. One diffusion model generates the video and the 3D motion of two interacting people, with a caption assigned to each person.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preload" href="assets/fonts/HostGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/Righteous.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310131F'/%3E%3Ccircle cx='9' cy='16' r='4.5' fill='%23F2A72B'/%3E%3Ccircle cx='17' cy='16' r='4.5' fill='%234D8FE8'/%3E%3Ccircle cx='24' cy='16' r='4.5' fill='%2345B67B'/%3E%3C/svg%3E">
+<meta property="og:title" content="RoCoCo">
+</head>
+<body>
+<main id="top">
+<div class="wrap hero">
+  <span class="mark" role="img" aria-label="RoCoCo"><b class="ro">Ro</b><b class="c1">Co</b><b class="c2">Co</b></span>
+  <h1><u>Ro</u>le-<u>Co</u>ntrollable <u>Co</u>-Generation of Video and 3D&nbsp;Motion for Two-Person Interactions</h1>
+  <ul class="people"><li><a href="https://scholar.google.com/citations?user=wLTzhAsAAAAJ" target="_blank" rel="noopener">Maksat Kengeskanov</a></li><li><a href="https://nina-konovalova.github.io/" target="_blank" rel="noopener">Nina Konovalova</a></li><li><a href="https://ramazan793.github.io/" target="_blank" rel="noopener">Ramazan Fazylov</a></li><li><a href="https://scholar.google.com/citations?user=kA_l7GYAAAAJ" target="_blank" rel="noopener">Fabio Pizzati</a></li><li><a href="https://scholar.google.com/citations?user=-9ifK0cAAAAJ" target="_blank" rel="noopener">Ivan Laptev</a></li></ul>
+  <div class="affil">MBZUAI</div>
+  <div class="links">
+    <a class="btn fill" href="https://arxiv.org/abs/2612.02450" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z M9.5 1.5V5H13 M6 8h5 M6 10.5h5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>arXiv</a>
+    <a class="btn" href="#video"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Video</a>
+    <span class="btn" aria-disabled="true" title="The code is not released yet"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5 M10.5 4.5 14 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Code <small>coming soon</small></span>
+  </div>
+</div>
+
+<section id="live"><div class="wrap big">
+  <div class="sec-head"><h2>Co-generated video and 3D motion</h2><p class="lede">From an image and a caption, RoCoCo jointly generates a video of a two-person interaction and the 3D motion of each person, gives individual control over what each person does, and keeps the motion physically plausible through post-training.</p></div>
+  <div class="stage pipe" id="pipe">
+    <div class="psteps"><button type="button" data-go="1"><i>1</i>Input</button><button type="button" data-go="2"><i>2</i>3D poses</button><button type="button" data-go="3"><i>3</i>Caption split</button><button type="button" data-go="4"><i>4</i>Roles assigned</button><button type="button" data-go="5"><i>5</i>Outputs</button><button type="button" class="preplay" data-replay>Replay</button></div>
+    <div class="pgrid">
+      <div class="pcol" data-at="1">
+        <span class="mono plab">Input</span>
+        <figure data-frame><img src="assets/img/p_frame.jpg" width="800" height="440" alt="Input image: two people sitting at a table"><figcaption class="mono">Image</figcaption></figure>
+        <div class="pcap"><span class="mono">Interaction caption</span><p>“Two people sit facing each other across a narrow table. The first person rests his/her left elbow on the table and raises his/her right hand, and the second person leans forward and gives him/her a high five. Then they both lean back in their chairs.”</p></div>
+      </div>
+      <div class="parrow" data-at="2" aria-hidden="true"></div>
+      <div class="pcol">
+        <span class="mono plab" data-at="2">Estimated from the input</span>
+        <figure data-at="2" data-pose><img src="assets/img/p_pose.jpg" width="800" height="440" alt="Estimated initial 3D poses of both people"><figcaption class="mono">Initial 3D poses</figcaption><span class="ppin mono" data-p="1" style="left:29%">Caption 1</span><span class="ppin mono" data-p="2" style="left:71%">Caption 2</span></figure>
+        <div class="pllm" data-at="3"><b>LLM</b><span>splits the caption into one caption per person</span></div>
+        <div class="pcard" data-at="3" data-p="1"><span class="mono who">Caption 1<em> · assigned to the person on the left</em></span><p>“A person sits, leans forward with one elbow at waist height and raises his/her right hand at head height, then leans back.”</p></div>
+        <div class="pcard" data-at="3" data-p="2"><span class="mono who">Caption 2<em> · assigned to the person on the right</em></span><p>“A person sits, leans forward and swings his/her right hand at head height, then leans back.”</p></div>
+      </div>
+      <div class="parrow big" data-at="5" aria-hidden="true"><span class="mark" aria-label="RoCoCo"><b class="ro">Ro</b><b class="c1">Co</b><b class="c2">Co</b></span></div>
+      <div class="pcol" data-at="5">
+        <span class="mono plab">Co-generated output</span>
+        <figure><canvas data-pv width="800" height="440"></canvas><figcaption class="mono">Video</figcaption></figure>
+        <figure><canvas data-pm width="800" height="440"></canvas><figcaption class="mono">3D motion</figcaption></figure>
+      </div>
+    </div>
+    <div data-panels hidden></div><div data-transport hidden></div>
+  </div>
+</div></section>
+<section id="abstract"><div class="wrap">
+  <div class="sec-head"><h2>Abstract</h2></div>
+  <div class="abstract"><p>Animation of human characters and control of humanoid robots both require generative models of interaction. Generated interactions should adhere to input instructions, scene context, social norms and physical plausibility. While recent work has made great progress in human motion generation, generation of interactions remains agnostic to scene context and person-specific instructions. To address this problem, we introduce RoCoCo, a model that jointly generates video and 3D motion for two interacting humans from an image and a caption. Individual prompts specify which human performs each action, while joint processing allows both motions and the video to inform each other. We further improve physical plausibility through post-training based on body contacts and penetration, and reduce motion jitter through smoothing during denoising. Experiments on Inter-X and unseen interactions show improved text alignment and motion quality over motion-only methods and two-stage baselines. Our approach also improves video consistency over the base video model and assigns actions to the intended humans more reliably. We will release code and models.</p></div>
+</div></section>
+<section id="video"><div class="wrap">
+  <div class="sec-head"><h2>Video</h2></div>
+  <div class="film"><video controls preload="none" playsinline poster="assets/img/video_poster.jpg" src="assets/video/rococo_project_video.mp4"></video></div>
+</div></section>
+<section id="method"><div class="wrap">
+  <div class="sec-head"><h2>Method</h2></div>
+  <div class="method-box">
+    <div class="steps" role="tablist" aria-label="Steps of the method"><button class="step" role="tab" aria-selected="false" data-step="1"><i>1</i>Inputs</button><button class="step" role="tab" aria-selected="false" data-step="2"><i>2</i>Tokens</button><button class="step" role="tab" aria-selected="false" data-step="3"><i>3</i>Blocks</button><button class="step" role="tab" aria-selected="false" data-step="4"><i>4</i>Role control</button><button class="step" role="tab" aria-selected="false" data-step="5"><i>5</i>Outputs</button><button class="step" role="tab" aria-selected="false" data-step="6"><i>6</i>Post-training</button><button class="auto" id="dg-auto" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span>Auto-play on</span></button></div>
+    <div class="diagram"><svg class="dg" id="dg" viewBox="0 0 1300 650" role="img" aria-labelledby="dgt"><title id="dgt">RoCoCo architecture: a first frame and the first 3D poses become video and motion tokens; fifteen joint blocks let video and both bodies attend to each other; person motion blocks with shared weights let each body read its own caption; decoders output the video and the 3D motion.</title>
+<g data-s="1">
+<image href="assets/img/m_in_frame.jpg" x="16" y="52" width="160" height="88" preserveAspectRatio="xMidYMid slice"><title>first frame</title></image>
+<rect x="16" y="52" width="160" height="88" fill="none" stroke="var(--line-strong)" stroke-width="1.2"/>
+<text x="96" y="158" text-anchor="middle" class="lab" >First frame</text>
+<image href="assets/img/m_in_pose.jpg" x="16" y="250" width="160" height="88" preserveAspectRatio="xMidYMid slice"><title>first 3D poses</title></image>
+<rect x="16" y="250" width="160" height="88" fill="none" stroke="var(--line-strong)" stroke-width="1.2"/>
+<text x="96" y="356" text-anchor="middle" class="lab" >First 3D poses</text>
+<text x="96" y="372" text-anchor="middle" class="lab" style="font-size:11px">(estimated from the image)</text>
+<rect class="box" x="16" y="486" width="600" height="44" rx="8"/>
+<rect class="chipc" x="24" y="494" width="78" height="28" rx="6"/>
+<text x="63" y="513" text-anchor="middle" class="ttl on-fill" >Caption</text>
+<text x="114" y="513" text-anchor="start" class="q" >“One person walks up to the other and whispers in his/her ear.”</text>
+<path class="wire " d="M60 530 L60 562"/>
+<polygon class="ah" points="60,562 55,553 65,553"/>
+<rect class="mod" x="16" y="562" width="110" height="68" rx="8"/>
+<text x="71" y="601" text-anchor="middle" class="big" >LLM</text>
+<text x="112" y="580" text-anchor="middle" class="frz" >✻</text>
+<path class="wire " d="M126 596 L146 596 L146 570 L166 570"/>
+<polygon class="ah" points="166,570 157,565 157,575"/>
+<path class="wire " d="M146 596 L146 622 L166 622"/>
+<polygon class="ah" points="166,622 157,617 157,627"/>
+<rect class="box" x="166" y="550" width="450" height="40" rx="8"/>
+<rect class="chip2" x="174" y="557" width="40" height="26" rx="6"/>
+<text x="194" y="575" text-anchor="middle" class="ttl" style="fill:var(--p2)">P1</text>
+<rect class="box" x="166" y="602" width="450" height="40" rx="8"/>
+<rect class="chip1" x="174" y="609" width="40" height="26" rx="6"/>
+<text x="194" y="627" text-anchor="middle" class="ttl" style="fill:var(--p1)">P2</text>
+<text x="226" y="575" text-anchor="start" class="q swapt swap-a" >“A person steps forward and whispers at ear height.”</text>
+<text x="226" y="627" text-anchor="start" class="q swapt swap-b" >“A person stands still.”</text>
+</g>
+<g data-s="2">
+<path class="wire " d="M176 96 L220 96"/>
+<polygon class="ah" points="220,96 211,91 211,101"/>
+<path class="wire " d="M176 294 L220 294"/>
+<polygon class="ah" points="220,294 211,289 211,299"/>
+<rect class="mod" x="220" y="71" width="96" height="50" rx="8"/>
+<text x="268" y="101" text-anchor="middle" class="big" >VAE</text>
+<text x="304" y="88" text-anchor="middle" class="frz" >✻</text>
+<rect class="mod" x="220" y="266" width="96" height="56" rx="8"/>
+<text x="268" y="290" text-anchor="middle" class="big" >Motion</text>
+<text x="268" y="309" text-anchor="middle" class="big" >Encoder</text>
+<text x="372" y="78" text-anchor="middle" class="lab" >video tokens</text>
+<text x="372" y="276" text-anchor="middle" class="lab" >motion tokens</text>
+<rect class="tokv" x="330" y="89" width="14" height="14" rx="2"/>
+<rect class="tokv" x="348" y="89" width="14" height="14" rx="2"/>
+<rect class="tokv" x="366" y="89" width="14" height="14" rx="2"/>
+<rect class="tokv" x="384" y="89" width="14" height="14" rx="2"/>
+<rect class="tokv" x="402" y="89" width="14" height="14" rx="2"/>
+<rect class="tok2" x="332" y="287" width="14" height="14" rx="2"/>
+<rect class="tok2" x="350" y="287" width="14" height="14" rx="2"/>
+<rect class="tok1" x="374" y="287" width="14" height="14" rx="2"/>
+<rect class="tok1" x="392" y="287" width="14" height="14" rx="2"/>
+<text x="348" y="320" text-anchor="middle" class="sm" style="fill:var(--p2)">P1</text>
+<text x="390" y="320" text-anchor="middle" class="sm" style="fill:var(--p1)">P2</text>
+<path class="wire " d="M316 96 L326 96"/>
+<path class="wire " d="M316 294 L328 294"/>
+<path class="wire " d="M422 96 L452 96 L452 184"/>
+<polygon class="ah" points="452,184 447,175 457,175"/>
+<path class="wire " d="M410 294 L452 294 L452 208"/>
+<polygon class="ah" points="452,208 447,217 457,217"/>
+<circle class="box" cx="452" cy="196" r="10"/><circle class="ah" cx="452" cy="196" r="2.6"/>
+</g>
+<g data-s="3">
+<rect class="frame" x="436" y="22" width="724" height="436" rx="14"/>
+<rect class="box" x="1076" y="8" width="62" height="28" rx="6"/>
+<text x="1107" y="27" text-anchor="middle" class="ttl" >×15</text>
+<path class="wire " d="M462 196 L496 196"/>
+<polygon class="ah" points="496,196 487,191 487,201"/>
+<rect class="box" x="476" y="40" width="172" height="400" rx="10"/>
+<text x="490" y="64" text-anchor="start" class="ttl" >Joint Block</text>
+<rect class="jsa" x="496" y="78" width="44" height="346" rx="10"/>
+<text x="518" y="251" text-anchor="middle" class="ttl" transform="rotate(-90 518 251)" dominant-baseline="middle">Joint self-attention</text>
+<path class="wire " d="M540 96 L576 96"/>
+<polygon class="ah" points="576,96 567,91 567,101"/>
+<path class="wire " d="M540 294 L576 294"/>
+<polygon class="ah" points="576,294 567,289 567,299"/>
+<rect class="ca" x="576" y="76" width="56" height="40" rx="6"/>
+<text x="604" y="101" text-anchor="middle" class="ttl on-fill" >CA</text>
+<rect class="ca" x="576" y="274" width="56" height="40" rx="6"/>
+<text x="604" y="299" text-anchor="middle" class="ttl on-fill" >CA</text>
+<rect class="box" x="690" y="36" width="172" height="92" rx="10"/>
+<text x="704" y="58" text-anchor="start" class="ttl" >Video Block</text>
+<rect class="box" x="716" y="76" width="50" height="40" rx="6"/>
+<text x="741" y="101.0" text-anchor="middle" class="ttl" >SA</text>
+<rect class="ca" x="766" y="76" width="56" height="40" rx="6"/>
+<text x="794" y="101.0" text-anchor="middle" class="ttl on-fill" >CA</text>
+<rect class="box" x="690" y="234" width="172" height="92" rx="10"/>
+<text x="704" y="256" text-anchor="start" class="ttl" >Motion Block</text>
+<rect class="box" x="716" y="274" width="50" height="40" rx="6"/>
+<text x="741" y="299.0" text-anchor="middle" class="ttl" >SA</text>
+<rect class="ca" x="766" y="274" width="56" height="40" rx="6"/>
+<text x="794" y="299.0" text-anchor="middle" class="ttl on-fill" >CA</text>
+<path class="wire " d="M632 96 L716 96"/>
+<polygon class="ah" points="716,96 707,91 707,101"/>
+<path class="wire " d="M632 294 L716 294"/>
+<polygon class="ah" points="716,294 707,289 707,299"/>
+<path class="wire wc" d="M640 508 L640 458"/>
+<polygon class="ahc" points="640,458 635,467 645,467"/>
+<path class="wire wc" d="M616 508 L640 508"/>
+</g>
+<g data-s="4">
+<path class="wire " d="M822 294 L888 294"/>
+<polygon class="ah" points="888,294 879,289 879,299"/>
+<path d="M898 284 A10 10 0 0 1 898 304 Z" fill="var(--p1-body)" transform="rotate(90 898 294)"/><path d="M898 284 A10 10 0 0 0 898 304 Z" fill="var(--p2-body)" transform="rotate(90 898 294)"/><circle cx="898" cy="294" r="10" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+<path class="wire w2" d="M898 284 L898 224 L944 224"/>
+<polygon class="ah2" points="944,224 935,219 935,229"/>
+<path class="wire w1" d="M898 304 L898 384 L944 384"/>
+<polygon class="ah1" points="944,384 935,379 935,389"/>
+<rect class="b2" x="928" y="170" width="170" height="88" rx="10"/>
+<text x="940" y="192" text-anchor="start" class="sm" >Person Motion Block</text>
+<rect class="box" x="944" y="204" width="50" height="40" rx="6"/>
+<text x="969" y="229.0" text-anchor="middle" class="ttl" >SA</text>
+<rect class="ca2" x="994" y="204" width="56" height="40" rx="6"/>
+<text x="1022" y="229.0" text-anchor="middle" class="ttl on-fill" >CA</text>
+<rect class="b1" x="928" y="330" width="170" height="88" rx="10"/>
+<text x="940" y="352" text-anchor="start" class="sm" >Person Motion Block</text>
+<rect class="box" x="944" y="364" width="50" height="40" rx="6"/>
+<text x="969" y="389.0" text-anchor="middle" class="ttl" >SA</text>
+<rect class="ca1" x="994" y="364" width="56" height="40" rx="6"/>
+<text x="1022" y="389.0" text-anchor="middle" class="ttl on-fill" >CA</text>
+<text x="1013" y="299" text-anchor="middle" class="lab" >⇅ shared weights</text>
+<path class="wire w2" d="M1050 224 L1128 224 L1128 284"/>
+<polygon class="ah2" points="1128,284 1123,275 1133,275"/>
+<path class="wire w1" d="M1050 384 L1128 384 L1128 304"/>
+<polygon class="ah1" points="1128,304 1123,313 1133,313"/>
+<circle class="box" cx="1128" cy="294" r="10"/><circle class="ah" cx="1128" cy="294" r="2.6"/>
+<path class="wire w2" d="M616 570 L664 570 L664 458"/>
+<polygon class="ah2" points="664,458 659,467 669,467"/>
+<path class="wire w1" d="M616 622 L688 622 L688 458"/>
+<polygon class="ah1" points="688,458 683,467 693,467"/>
+</g>
+<g data-s="5">
+<path class="wire " d="M822 96 L1184 96"/>
+<polygon class="ah" points="1184,96 1175,91 1175,101"/>
+<path class="wire " d="M1138 294 L1184 294"/>
+<polygon class="ah" points="1184,294 1175,289 1175,299"/>
+<rect class="mod" x="1184" y="68" width="100" height="56" rx="8"/>
+<text x="1234" y="92" text-anchor="middle" class="big" >Video</text>
+<text x="1234" y="111" text-anchor="middle" class="big" >Decoder</text>
+<text x="1272" y="84" text-anchor="middle" class="frz" >✻</text>
+<rect class="mod" x="1184" y="266" width="100" height="56" rx="8"/>
+<text x="1234" y="290" text-anchor="middle" class="big" >Motion</text>
+<text x="1234" y="309" text-anchor="middle" class="big" >Decoder</text>
+<path class="wire " d="M1234 124 L1234 140"/>
+<polygon class="ah" points="1234,140 1229,131 1239,131"/>
+<image href="assets/img/m_out_video.jpg" x="1174" y="140" width="120" height="66" preserveAspectRatio="xMidYMid slice"><title>generated video</title></image>
+<rect x="1174" y="140" width="120" height="66" fill="none" stroke="var(--line-strong)" stroke-width="1.2"/>
+<text x="1234" y="222" text-anchor="middle" class="lab" >Generated video</text>
+<path class="wire " d="M1234 322 L1234 338"/>
+<polygon class="ah" points="1234,338 1229,329 1239,329"/>
+<image href="assets/img/m_out_motion.jpg" x="1174" y="338" width="120" height="66" preserveAspectRatio="xMidYMid slice"><title>generated 3D motion</title></image>
+<rect x="1174" y="338" width="120" height="66" fill="none" stroke="var(--line-strong)" stroke-width="1.2"/>
+<text x="1234" y="420" text-anchor="middle" class="lab" >Generated 3D motion</text>
+</g>
+<g data-s="6">
+<image href="assets/img/m_posttrain.png" x="712" y="486" width="576" height="126"><title>Post-training: rewards (no penetration, preserve contacts, aligned with caption), preference pairs, SFT + NFT</title></image>
+<path class="wire " d="M1191 432 L1191 491"/>
+<path class="wire " d="M829.6 491 L829.6 458"/>
+<polygon class="ah" points="829.6,458 824.6,467 834.6,467"/>
+</g>
+</svg></div>
+    <div class="step-text" aria-live="polite"><div class="n" id="dg-n">1</div><div><h3 id="dg-h">One image, one caption, two roles</h3><p id="dg-p">You give a first frame and an interaction caption. Off-the-shelf models estimate the first 3D pose of both people, and a language model splits the caption into one caption per person. You decide which person in the frame gets which caption.</p></div>
+      <button class="btn swap-btn" id="dg-swap" hidden>Swap the captions</button></div>
+  </div>
+</div></section>
+<section id="results"><div class="wrap big">
+  <div class="sec-head"><h2>Qualitative comparison</h2></div>
+  <div class="stage" id="st-cmp" data-stage data-groups="id,ood" data-first="id-whisper">
+  <div class="stage-top"><div class="chips" role="tablist" data-chips></div></div>
+  <div class="prompt" data-prompt></div>
+  <div class="panels" data-panels></div>
+  <div class="transport" data-transport></div>
+  <div class="stage-top" style="padding-bottom:1rem"><div class="seg" role="group" aria-label="What each panel shows" data-modes></div></div>
+  <p class="stage-note" data-note hidden></p>
+</div>
+</div></section>
+<section id="scene"><div class="wrap big">
+  <div class="sec-head"><h2>Scene-aware interactions</h2><p class="lede">RoCoCo generates the video together with the motion, so the interaction takes the scene of the first frame into account.</p></div>
+  <div class="stage" id="st-scene" data-stage data-groups="scene" data-first="scene-chair">
+  <div class="stage-top"><div class="chips" role="tablist" data-chips></div></div>
+  <div class="prompt" data-prompt></div>
+  <div class="panels" data-panels></div>
+  <div class="transport" data-transport></div>
+  <div class="stage-top" style="padding-bottom:1rem"><div class="seg" role="group" aria-label="What each panel shows" data-modes></div></div>
+  <p class="stage-note" data-note hidden></p>
+</div>
+</div></section>
+<section id="roles"><div class="wrap big">
+  <div class="sec-head"><h2>Role control</h2><p class="lede">The same image and interaction caption, with the two per-person captions first as given and then swapped between the two people. Each action follows its caption to the other person.</p></div>
+  <div class="stage" id="st-roles" data-stage data-roles>
+    <div class="stage-top"><div class="chips" role="tablist" data-chips></div></div>
+    <div class="prompt" style="grid-template-columns:1fr"><div><span class="mono k">Interaction caption</span><p class="main" data-cap></p></div></div>
+    <div class="stage-top" style="padding-top:0.9rem"><button class="switch" aria-pressed="false" data-swap><span class="rail"></span><span>Swap the captions</span></button></div>
+    <div class="rolecards">
+      <div class="rolecard b" data-side="left"><span class="mono who"></span><p></p></div>
+      <div class="rolecard g" data-side="right"><span class="mono who"></span><p></p></div>
+    </div>
+    <div class="panels" data-panels></div>
+    <div class="transport" data-transport></div>
+    <div class="stage-top" style="padding-bottom:1rem"><div class="seg" role="group" aria-label="What each panel shows" data-modes></div></div>
+  </div>
+</div></section>
+<section id="in3d"><div class="wrap big">
+  <div class="sec-head"><h2>Interactive 3D motion</h2></div>
+  <div class="stage" id="st-3d">
+    <div class="stage-top"><div class="chips" role="tablist" data-chips></div></div>
+    <div class="duo">
+      <div class="panel"><header><b>Generated video</b></header><div class="view"><canvas data-v3-video width="800" height="440"></canvas></div></div>
+      <div class="panel"><header><b>Generated 3D motion</b><span>drag to rotate</span></header>
+        <div class="view v3d" data-v3-view><div class="tools"><button class="mono" data-v3="reset">Video camera</button><button class="mono" data-v3="top">Top</button><button class="mono" data-v3="spin" aria-pressed="false">Orbit</button><button class="mono" data-v3="in" aria-label="Zoom in">+</button><button class="mono" data-v3="out" aria-label="Zoom out">−</button></div></div></div>
+    </div>
+    <div class="transport" data-transport></div>
+  </div>
+</div></section>
+<section id="more"><div class="wrap big">
+  <div class="sec-head"><h2>Video-to-motion and motion-to-video</h2><p class="lede">The same model also works when one modality is given. It estimates the 3D motion of both people from a video, or generates the video from a 3D motion and the first frame.</p></div>
+  <div class="stage" id="st-tasks" data-stage data-groups="tasks">
+  <div class="stage-top"><div class="chips" role="tablist" data-chips></div></div>
+  <div class="prompt" data-prompt></div>
+  <div class="panels" data-panels></div>
+  <div class="transport" data-transport></div>
+  <div class="stage-top" style="padding-bottom:1rem"></div>
+  <p class="stage-note" data-note hidden></p>
+</div>
+</div></section>
+<section id="robot"><div class="wrap big">
+  <div class="sec-head"><h2>Human–robot interaction</h2><p class="lede">The first frame shows a person and a Unitree G1 humanoid robot, and the robot takes one of the two person slots. The training data contains no robots, yet RoCoCo adapts to the robot’s body. The generated motion is also shown retargeted to the G1 model.</p></div>
+  <div class="stage" id="st-robot" data-stage data-groups="robot">
+  <div class="stage-top"><div class="chips" role="tablist" data-chips></div></div>
+  <div class="prompt" data-prompt></div>
+  <div class="panels" data-panels></div>
+  <div class="transport" data-transport></div>
+  <div class="stage-top" style="padding-bottom:1rem"></div>
+  <p class="stage-note" data-note hidden></p>
+</div>
+</div></section>
+
+<section id="cite"><div class="wrap">
+  <div class="sec-head"><h2>BibTeX</h2></div>
+  <div class="bibcol"><div class="bib-row"><button class="btn" id="copy-bib">Copy</button><span class="hint" id="copy-msg" style="color:var(--muted);font-size:.9rem" aria-live="polite"></span></div>
+<pre class="bib" id="bib">@article{kengeskanov2026rococo,
+  title   = {RoCoCo: Role-Controllable Co-Generation of Video and 3D Motion for Two-Person Interactions},
+  author  = {Kengeskanov, Maksat and Konovalova, Nina and Fazylov, Ramazan and Pizzati, Fabio and Laptev, Ivan},
+  journal = {arXiv preprint arXiv:2612.02450},
+  year    = {2026}
+}</pre></div>
+</div></section>
+</main>
+<footer><div class="wrap"><span><span class="mark" aria-label="RoCoCo"><b class="ro">Ro</b><b class="c1">Co</b><b class="c2">Co</b></span> · MBZUAI · 2026</span></div></footer>
+<script>window.ROCOCO_STEPS = [{"h": "One image, one caption, two roles", "p": "You give a first frame and an interaction caption. Off-the-shelf models estimate the first 3D pose of both people, and a language model splits the caption into one caption per person. You decide which person in the frame gets which caption."}, {"h": "Two streams", "p": "We encode the video with a frozen VAE and the two motions with a Motion Encoder."}, {"h": "Joint and modality-specific blocks", "p": "Each DiT block combines a Joint Block for information exchange between the video and the two motions with separate Video and Motion Blocks for modality-specific refinement."}, {"h": "Each body reads its own caption", "p": "After every motion block the motion tokens are split by person. Two Person Motion Blocks with shared weights let each body attend to its own caption. Because each body is anchored to a person in the frame, the role carries over to the video. Swap the captions and the roles swap."}, {"h": "One sample, two modalities", "p": "Video and 3D motion are denoised together and decoded at the end. Joint processing allows both motions and the video to inform each other."}, {"h": "Physical plausibility", "p": "Post-training based on body contacts and penetration improves physical plausibility: generated samples are rewarded for no penetration, preserved contacts and alignment with the caption. Smoothing during denoising reduces motion jitter."}];</script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/three.min.js" defer></script>
+<script src="assets/js/viewer3d.js" defer></script>
+</body>
+</html>
